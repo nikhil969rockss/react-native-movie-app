@@ -16,6 +16,7 @@ import MovieCard from "@/components/MovieCard";
 import { icons } from "@/constants/icons";
 import SearchBar from "@/components/SearchBar";
 import React, { useEffect, useRef, useState } from "react";
+import { updateSearchCount } from "@/services/appwrite";
 
 const SafeAreaView = styled(RNSafeAreaView);
 
@@ -36,15 +37,19 @@ const Search = () => {
   // debounced search
   useEffect(() => {
     let timeoutId: number;
-    if (searchQuery.trim()) {
+
+    if (searchQuery.trim()?.length > 0) {
       timeoutId = setTimeout(async () => {
         await refetch();
+        if (searchMovies?.length) {
+          // await updateSearchCount(searchQuery?.trim(), searchMovies[0]);
+        }
       }, 500);
     } else {
       reset();
     }
     return () => clearTimeout(timeoutId);
-  }, [searchQuery]);
+  }, [searchQuery.length]);
 
   // auto focus on search bar when entering search page
   useEffect(() => {
@@ -77,7 +82,7 @@ const Search = () => {
             <View className="my-5">
               <SearchBar
                 ref={searchRef}
-                placeholder="Search movies..."
+                placeholder="Search through 1000+ movies online "
                 value={searchQuery}
                 onChangeText={(text) => setSearchQuery(text)}
               />
