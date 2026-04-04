@@ -26,6 +26,14 @@ export const tabsIcon: AppTabIcon[] = [
   },
 ];
 
-export const IMAGE_URL_PATH="https://image.tmdb.org/t/p/w500"
+export const IMAGE_URL_PATH = "https://image.tmdb.org/t/p/w500";
 
-export const PLACEHOLDER_IMAGE_URL="https://placehold.co/600x400/1a1a1a/ffffff.png"
+export const PLACEHOLDER_IMAGE_URL =
+  "https://placehold.co/600x400/1a1a1a/ffffff.png";
+
+// For UI related Purpose function
+
+// export const errorFetching = async (fn: () => Promise<any>): Promise<any> => {
+//   await fn();
+//   throw new Error("Something went wrong");
+// };

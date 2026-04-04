@@ -1,7 +1,13 @@
 import { icons } from "@/constants/icons";
 import { View, Text, Image, TextInput } from "react-native";
 
-const SearchBar = ({ placeholder, onPress }: SearchBarProps) => {
+const SearchBar = ({
+  placeholder,
+  onPress,
+  value,
+  onChangeText = () => {},
+  ref
+}: SearchBarProps) => {
   return (
     <View className="flex-row items-center bg-dark-200 rounded-full px-5 py-4">
       <Image
@@ -11,11 +17,12 @@ const SearchBar = ({ placeholder, onPress }: SearchBarProps) => {
         tintColor="#a8b5db"
       />
       <TextInput
+      ref={ref}
+        onPress={onPress}
         placeholder={placeholder}
         placeholderTextColor="#a8b5db"
-        onPress={onPress}
-        value=""
-        onChangeText={() => {}}
+        value={value}
+        onChangeText={onChangeText}
         className="flex-1  ml-2 text-white"
       />
     </View>

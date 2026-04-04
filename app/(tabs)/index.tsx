@@ -53,19 +53,13 @@ export default function Index() {
                   Latest Movies
                 </Text>
                 <FlatList
-                  keyExtractor={(item) => item.id}
+                  keyExtractor={(item) => item.id.toString()}
                   scrollEnabled={false}
                   data={popularMovies}
                   numColumns={3}
-                  columnWrapperStyle={{
-                    justifyContent: "flex-start",
-                    gap: 20,
-                    paddingRight: 5,
-                    marginBottom: 10,
-                  }}
-                  contentContainerStyle={{
-                    marginTop: 8,
-                  }}
+                  
+                  columnWrapperClassName="flex-start gap-5 pr-[5px] mb-[10px]"
+                  contentContainerClassName="pb-30 mt-8"
                   className="mt-2 pb-32"
                   renderItem={({ item }) => <MovieCard {...item} />}
                 />

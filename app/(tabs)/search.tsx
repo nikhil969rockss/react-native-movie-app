@@ -1,15 +1,127 @@
-import { View, Text } from 'react-native'
+import {
+  View,
+  Text,
+  Image,
+  FlatList,
+  ActivityIndicator,
+  TextInput,
+} from "react-native";
 import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
 import { styled } from "nativewind";
+import { images } from "@/constants/images";
+import { usePathname } from "expo-router";
+import { fetchMovies } from "@/services/api";
+import { useFetch } from "@/hooks/useFetch";
+import MovieCard from "@/components/MovieCard";
+import { icons } from "@/constants/icons";
+import SearchBar from "@/components/SearchBar";
+import React, { useEffect, useRef, useState } from "react";
 
 const SafeAreaView = styled(RNSafeAreaView);
 
 const Search = () => {
+  //states
+  const [searchQuery, setSearchQuery] = useState("");
+  const searchRef = useRef(null);
+  const path = usePathname();
+
+  const {
+    data: searchMovies,
+    error,
+    loading,
+    refetch,
+    reset,
+  } = useFetch(() => fetchMovies({ query: searchQuery }), false);
+
+  // debounced search
+  useEffect(() => {
+    let timeoutId: number;
+    if (searchQuery.trim()) {
+      timeoutId = setTimeout(async () => {
+        await refetch();
+      }, 500);
+    } else {
+      reset();
+    }
+    return () => clearTimeout(timeoutId);
+  }, [searchQuery]);
+
+  // auto focus on search bar when entering search page
+  useEffect(() => {
+    if (!searchRef.current) return;
+    if (path === "/search")
+      //@ts-ignore
+      searchRef.current.focus();
+  }, [path, searchRef]);
+
   return (
-    <SafeAreaView>
-      <Text>search</Text>
-    </SafeAreaView>
-  )
-}
+    <View className="flex-1 bg-primary ">
+      <Image
+        source={images.bg}
+        className="w-full flex-1 absolute z-0"
+        resizeMode="cover"
+      />
+
+      <FlatList
+        data={searchMovies}
+        renderItem={({ item }) => <MovieCard {...item} />}
+        keyExtractor={(item) => item.id.toString()}
+        contentContainerClassName="px-4 pb-30 mt-[10px] "
+        columnWrapperClassName="flex-start  gap-5 pr-[5px] mb-[10px]"
+        numColumns={3}
+        ListHeaderComponent={
+          <>
+            <View className="w-full flex-row justify-center mt-20 items-center">
+              <Image source={icons.logo} className="w-12 h-10" />
+            </View>
+            <View className="my-5">
+              <SearchBar
+                ref={searchRef}
+                placeholder="Search movies..."
+                value={searchQuery}
+                onChangeText={(text) => setSearchQuery(text)}
+              />
+            </View>
+            {/* for loading UI */}
+            {loading && (
+              <ActivityIndicator
+                size="large"
+                color="#0000ff"
+                className="mt-10 self-center"
+              />
+            )}
+            {/* for error UI */}
+            {error && (
+              <Text className="text-red-500 px-5 my-3">
+                {/* @ts-ignore */}
+                Error: {errorSearchMovies?.message}
+              </Text>
+            )}
+            {!loading &&
+              !error &&
+              "Search Term".trim() &&
+              searchMovies?.length > 0 && (
+                <Text className="text-xl text-white font-bold mb-4">
+                  Search Results for{" "}
+                  <Text className="text-accent">{searchQuery?.trim()}</Text>
+                </Text>
+              )}
+          </>
+        }
+        ListEmptyComponent={
+          !loading && !error ? (
+            <View className="mt-10 px-5">
+              <Text className="text-center text-gray-500">
+                {searchQuery?.trim()
+                  ? "No results found"
+                  : "Search for a movie"}
+              </Text>
+            </View>
+          ) : null
+        }
+      />
+    </View>
+  );
+};
 
 export default Search;

@@ -37,5 +37,5 @@ export const useFetch = <T>(
     }
   }, []);
 
-  return { data, loading, error, fetcher: fetchData, reset };
+  return { data, loading, error, refetch: fetchData, reset };
 };
