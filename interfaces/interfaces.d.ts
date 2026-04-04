@@ -1,6 +1,10 @@
 import type { ImageSourcePropType } from "react-native";
 
 declare global {
+  interface SearchBarProps{
+    onPress?: ()=> void;
+    placeholder:string;
+  }
   interface TabIconProps {
     focused: boolean;
     icon: ImageSourcePropType;

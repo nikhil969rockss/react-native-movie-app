@@ -25,3 +25,7 @@ export const tabsIcon: AppTabIcon[] = [
     icon: icons.person,
   },
 ];
+
+export const IMAGE_URL_PATH="https://image.tmdb.org/t/p/w500"
+
+export const PLACEHOLDER_IMAGE_URL="https://placehold.co/600x400/1a1a1a/ffffff.png"
