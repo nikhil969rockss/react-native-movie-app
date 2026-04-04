@@ -38,6 +38,7 @@ declare global {
   }
 
   interface TrendingMovie {
+    $id: number;
     searchTerm: string;
     movie_id: number;
     title: string;
@@ -98,4 +99,5 @@ declare global {
     index: number;
   }
 }
-export {};
+export { };
+

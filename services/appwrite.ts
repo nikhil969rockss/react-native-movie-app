@@ -1,5 +1,5 @@
 import { IMAGE_URL_PATH } from "@/constants/data";
-import { Client, Query, TablesDB, ID } from "react-native-appwrite";
+import { Client, ID, Query, TablesDB } from "react-native-appwrite";
 
 //track the searches made by the user
 
@@ -23,8 +23,6 @@ export const updateSearchCount = async (query: string, movie: Movie) => {
       tableId: TABLE_ID,
       queries: [Query.equal("searchTerm", query)],
     });
-    console.log(result)
-
     if (!result.rows.length) {
       // create a new record
       await database.createRow({
@@ -49,10 +47,27 @@ export const updateSearchCount = async (query: string, movie: Movie) => {
         rowId: existingMovie.$id,
         data: {
           count: existingMovie.count + 1,
+          poster_url: `${IMAGE_URL_PATH}/${movie.poster_path}`,
         },
       });
     }
   } catch (error) {
     console.log("update search count error:", error);
+  }
+};
+
+export const getTrendingMovies = async (): Promise<
+  TrendingMovie[] | undefined
+> => {
+  try {
+    const result = await database.listRows({
+      databaseId: DATABASE_ID,
+      tableId: TABLE_ID,
+      queries: [Query.limit(5), Query.orderDesc("count")],
+    });
+    return result.rows as unknown as TrendingMovie[];
+  } catch (error) {
+    console.log("getTrendingMovies error:", error);
+    return undefined;
   }
 };

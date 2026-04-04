@@ -1,22 +1,21 @@
+import MovieCard from "@/components/MovieCard";
+import SearchBar from "@/components/SearchBar";
+import { icons } from "@/constants/icons";
+import { images } from "@/constants/images";
+import { useFetch } from "@/hooks/useFetch";
+import { fetchMovies } from "@/services/api";
+import { updateSearchCount } from "@/services/appwrite";
+import { usePathname } from "expo-router";
+import { styled } from "nativewind";
+import React, { useEffect, useRef, useState } from "react";
 import {
-  View,
-  Text,
-  Image,
-  FlatList,
   ActivityIndicator,
-  TextInput,
+  FlatList,
+  Image,
+  Text,
+  View
 } from "react-native";
 import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
-import { styled } from "nativewind";
-import { images } from "@/constants/images";
-import { usePathname } from "expo-router";
-import { fetchMovies } from "@/services/api";
-import { useFetch } from "@/hooks/useFetch";
-import MovieCard from "@/components/MovieCard";
-import { icons } from "@/constants/icons";
-import SearchBar from "@/components/SearchBar";
-import React, { useEffect, useRef, useState } from "react";
-import { updateSearchCount } from "@/services/appwrite";
 
 const SafeAreaView = styled(RNSafeAreaView);
 
@@ -41,15 +40,19 @@ const Search = () => {
     if (searchQuery.trim()?.length > 0) {
       timeoutId = setTimeout(async () => {
         await refetch();
-        if (searchMovies?.length) {
-          // await updateSearchCount(searchQuery?.trim(), searchMovies[0]);
-        }
       }, 500);
     } else {
       reset();
     }
     return () => clearTimeout(timeoutId);
   }, [searchQuery.length]);
+
+  useEffect(() => {
+    if (searchMovies?.length > 0) {
+      (async () =>
+        await updateSearchCount(searchQuery?.trim(), searchMovies[0]))();
+    }
+  }, [searchMovies]);
 
   // auto focus on search bar when entering search page
   useEffect(() => {
